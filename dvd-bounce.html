@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVD Bouncing Logo</title>
+<style>
+  * { margin: 0; padding: 0; }
+  body { background: #000; overflow: hidden; height: 100vh; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const W = 180, H = 100;
+let x = Math.random() * (canvas.width - W);
+let y = Math.random() * (canvas.height - H);
+let dx = 2.5, dy = 2;
+
+const colors = ['#ff0040','#ff8800','#ffe600','#00ff88','#00ccff','#8844ff','#ff44cc'];
+let colorIdx = 0;
+let color = colors[0];
+
+function drawDVD(x, y, color) {
+  ctx.save();
+  ctx.translate(x + W / 2, y + H / 2);
+
+  ctx.fillStyle = color;
+  ctx.font = 'bold 60px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('DVD', 0, -8);
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 20, 55, 12, 0, 0, Math.PI);
+  ctx.stroke();
+
+  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.fillText('VIDEO', 0, 38);
+
+  ctx.restore();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawDVD(x, y, color);
+
+  x += dx;
+  y += dy;
+
+  let bounced = false;
+
+  if (x <= 0) { x = 0; dx = -dx; bounced = true; }
+  if (x + W >= canvas.width) { x = canvas.width - W; dx = -dx; bounced = true; }
+  if (y <= 0) { y = 0; dy = -dy; bounced = true; }
+  if (y + H >= canvas.height) { y = canvas.height - H; dy = -dy; bounced = true; }
+
+  if (bounced) {
+    colorIdx = (colorIdx + 1) % colors.length;
+    color = colors[colorIdx];
+  }
+
+  // Corner hit flash
+  const corner = (x <= 1 || x + W >= canvas.width - 1) && (y <= 1 || y + H >= canvas.height - 1);
+  if (corner) {
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
